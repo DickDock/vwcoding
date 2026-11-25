@@ -1,96 +1,82 @@
 "use strict";
 
-// 本地化：按站点语言选择文本（zh/en/ru，默认 ru）。原项目为俄/英双语并列，
-// 这里拆成单语，让中文站显示中文、英文站显示英文、俄文站显示俄文。
-const tgI18n = (function () {
-    const lang = location.pathname.indexOf("/zh/") !== -1 ? "zh"
-               : location.pathname.indexOf("/en/") !== -1 ? "en" : "ru";
-    const table = {
-        tireSetIndividual: {
-            ru: "Индивидуальная настройка давления в шинах",
-            en: "Tire set Individual",
-            zh: "个性化胎压设置"
-        },
-        tireSetHeader: {
-            ru: "Настройка давления в шинах: #{0}",
-            en: "Tire set: #{0}",
-            zh: "胎压设置 #{0}"
-        },
-        fieldName: {
-            ru: "Имя",
-            en: "Name",
-            zh: "名称"
-        },
-        loadSituation: {
-            ru: "Тип загрузки машины",
-            en: "Load situation",
-            zh: "车辆负载状态"
-        },
-        frontWheels: {
-            ru: "Передние колеса",
-            en: "Front wheels",
-            zh: "前轮"
-        },
-        rearWheels: {
-            ru: "Задние колеса",
-            en: "Rear wheels",
-            zh: "后轮"
-        },
-        fullLoad: {
-            ru: "Полная загрузка",
-            en: "Full load",
-            zh: "满载"
-        },
-        standardLoad: {
-            ru: "Стандартная загрузка",
-            en: "Standard load",
-            zh: "标准载荷"
-        },
-        comfortLoad: {
-            ru: "Комфортная загрузка",
-            en: "Comfort load",
-            zh: "舒适载荷"
-        },
-        needMoreThanZero: {
-            ru: "Количество комплектов шин должно быть больше 0.",
-            en: "Number of tire sets should be greater than 0.",
-            zh: "胎压设置组数必须大于 0。"
-        },
-        nameInvalid: {
-            ru: "Имя конфигурации #{0} может содержать только латинские буквы, цифры, пробел, / и +.",
-            en: "Configuration name #{0} should have only latin letters, numbers, space, / and +.",
-            zh: "配置 #{0} 的名称只能包含拉丁字母、数字、空格、/ 和 +。"
-        },
-        loadConfigPrompt: {
-            ru: "Восстановление конфигурации\n\nПожалуйста введите код, созданный ранее в данном приложении.",
-            en: "Load configuration\n\nPlease enter configuration code, created earlier with this tool",
-            zh: "恢复设置\n\n请输入此前用本工具生成的代码。"
-        },
-        invalidConfigCode: {
-            ru: "Введён некорректный код конфигурации (не base64).",
-            en: "Invalid configuration code.",
-            zh: "输入的设置代码无效（非 base64）。"
-        },
-        versionMismatch: {
-            ru: "Введенный код конфигурации не может быть восстановлен\n\nСоздан версией: {0}\nТекущая версия: {1}",
-            en: "Configuration was created using an incompatible version of this tool and can not be restored\n\nCreated version: {0}\nCurrent version: {1}",
-            zh: "该设置代码无法恢复（由不兼容的版本生成）\n\n生成版本：{0}\n当前版本：{1}"
-        },
-        saveConfigPrompt: {
-            ru: "Сохранить настройки\n\nПожалуйста, сохраните код, приведённый ниже. Он может быть использован для восстановления настроек в любое время.",
-            en: "Save configuration\n\nPlease backup the configuration code below, it can be used to restore the current configuration at a later point in time.",
-            zh: "保存设置\n\n请妥善保存下方代码，可用于随时恢复当前设置。"
-        }
-    };
-    return {
-        t: function (key, a0, a1) {
-            let s = table[key][lang];
-            if (a0 !== undefined) s = s.split("{0}").join(a0);
-            if (a1 !== undefined) s = s.split("{1}").join(a1);
-            return s;
-        }
-    };
-})();
+const tgI18n = pageI18n({
+    tireSetIndividual: {
+        ru: "Индивидуальная настройка давления в шинах",
+        en: "Tire set Individual",
+        zh: "个性化胎压设置"
+    },
+    tireSetHeader: {
+        ru: "Настройка давления в шинах: #{0}",
+        en: "Tire set: #{0}",
+        zh: "胎压设置 #{0}"
+    },
+    fieldName: {
+        ru: "Имя",
+        en: "Name",
+        zh: "名称"
+    },
+    loadSituation: {
+        ru: "Тип загрузки машины",
+        en: "Load situation",
+        zh: "车辆负载状态"
+    },
+    frontWheels: {
+        ru: "Передние колеса",
+        en: "Front wheels",
+        zh: "前轮"
+    },
+    rearWheels: {
+        ru: "Задние колеса",
+        en: "Rear wheels",
+        zh: "后轮"
+    },
+    fullLoad: {
+        ru: "Полная загрузка",
+        en: "Full load",
+        zh: "满载"
+    },
+    standardLoad: {
+        ru: "Стандартная загрузка",
+        en: "Standard load",
+        zh: "标准载荷"
+    },
+    comfortLoad: {
+        ru: "Комфортная загрузка",
+        en: "Comfort load",
+        zh: "舒适载荷"
+    },
+    needMoreThanZero: {
+        ru: "Количество комплектов шин должно быть больше 0.",
+        en: "Number of tire sets should be greater than 0.",
+        zh: "胎压设置组数必须大于 0。"
+    },
+    nameInvalid: {
+        ru: "Имя конфигурации #{0} может содержать только латинские буквы, цифры, пробел, / и +.",
+        en: "Configuration name #{0} should have only latin letters, numbers, space, / and +.",
+        zh: "配置 #{0} 的名称只能包含拉丁字母、数字、空格、/ 和 +。"
+    },
+    loadConfigPrompt: {
+        ru: "Восстановление конфигурации\n\nПожалуйста введите код, созданный ранее в данном приложении.",
+        en: "Load configuration\n\nPlease enter configuration code, created earlier with this tool",
+        zh: "恢复设置\n\n请输入此前用本工具生成的代码。"
+    },
+    invalidConfigCode: {
+        ru: "Введён некорректный код конфигурации (не base64).",
+        en: "Invalid configuration code.",
+        zh: "输入的设置代码无效（非 base64）。"
+    },
+    versionMismatch: {
+        ru: "Введенный код конфигурации не может быть восстановлен\n\nСоздан версией: {0}\nТекущая версия: {1}",
+        en: "Configuration was created using an incompatible version of this tool and can not be restored\n\nCreated version: {0}\nCurrent version: {1}",
+        zh: "该设置代码无法恢复（由不兼容的版本生成）\n\n生成版本：{0}\n当前版本：{1}"
+    },
+    saveConfigPrompt: {
+        ru: "Сохранить настройки\n\nПожалуйста, сохраните код, приведённый ниже. Он может быть использован для восстановления настроек в любое время.",
+        en: "Save configuration\n\nPlease backup the configuration code below, it can be used to restore the current configuration at a later point in time.",
+        zh: "保存设置\n\n请妥善保存下方代码，可用于随时恢复当前设置。"
+    }
+});
 
 function addToDataset(dataset, info) {
     dataset.value += info;
@@ -600,6 +586,6 @@ function saveConfig() {
     );
 }
 
-// 兼容 Material 的 navigation.instant：瞬时导航会重新执行本脚本，但不会再次触发
-// window.onload，因此直接调用（<script> 位于 body 末尾，DOM 元素此时已就绪）。
+// Material navigation.instant re-runs this script but does not fire window.onload again.
+// Script is at end of body, so the DOM is ready — call directly.
 createTireSets();

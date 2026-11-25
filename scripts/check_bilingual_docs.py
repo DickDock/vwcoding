@@ -1,27 +1,70 @@
 #!/usr/bin/env python3
-"""Verify that docs/ Markdown pages exist in every required language.
+"""Verify that docs/ Markdown pages exist in every configured language.
 
-Russian (`name.md`) is the default/base language. Translations live next to the
-base file with a locale suffix: `name.en.md`, `name.zh.md`.
+Default language pages are plain ``name.md``. Translations live next to the
+base file with a locale suffix: ``name.en.md``, ``name.de.md``, …
+
+Locales are read from ``mkdocs.yml`` → ``plugins → i18n → languages``.
+The default locale needs no suffix; every other locale with ``build:`` not set
+to ``false`` must have a matching translation for each base page.
 """
 
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
+MKDOCS = ROOT / "mkdocs.yml"
 
-# Translation locales stored as `name.<lang>.md` next to the Russian base file.
-KNOWN_LANGS = ("en", "zh")
-# Locales that every base page MUST provide a translation for.
-REQUIRED_LANGS = ("en", "zh")
+# BCP-47-ish locale in a suffix filename: name.<lang>.md
+_TRANSLATION_NAME = re.compile(
+    r"^(?P<stem>.+)\.(?P<lang>[a-z]{2,3}(?:-[A-Za-z0-9]+)?)\.md$"
+)
 
 # Pages that intentionally exist in a single language only.
 SKIP_STEMS: set[str] = set()
+
+
+def load_i18n_locales(path: Path = MKDOCS) -> tuple[str, tuple[str, ...]]:
+    """Return (default_locale, required_translation_locales) from mkdocs.yml.
+
+    Avoids a PyYAML dependency so the bilingual CI job stays dependency-free.
+    """
+    text = path.read_text(encoding="utf-8")
+    start = text.find("- i18n:")
+    if start < 0:
+        raise SystemExit(f"No i18n plugin found in {path}")
+
+    rest = text[start:]
+    end = re.search(r"\n  - (?!i18n)", rest)
+    section = rest[: end.start()] if end else rest
+
+    default = "ru"
+    translations: list[str] = []
+    for m in re.finditer(
+        r"- locale:\s*(\S+)((?:\n(?!\s+- locale:)[^\n]*)*)",
+        section,
+    ):
+        loc = m.group(1)
+        block = m.group(2)
+        if re.search(r"default:\s*true\b", block):
+            default = loc
+            continue
+        if re.search(r"build:\s*false\b", block):
+            continue
+        translations.append(loc)
+
+    # Longer tags first so en-GB wins over en when stripping suffixes.
+    translations.sort(key=len, reverse=True)
+    return default, tuple(translations)
+
+
+DEFAULT_LANG, REQUIRED_LANGS = load_i18n_locales()
 
 
 def is_doc(path: Path) -> bool:
@@ -29,15 +72,18 @@ def is_doc(path: Path) -> bool:
 
 
 def lang_suffix(path: Path) -> str | None:
-    """Return the translation locale of a file, or None for a base (RU) file."""
-    for lang in KNOWN_LANGS:
-        if path.name.endswith(f".{lang}.md"):
-            return lang
-    return None
+    """Return the translation locale of a file, or None for a base file."""
+    m = _TRANSLATION_NAME.match(path.name)
+    if not m:
+        return None
+    lang = m.group("lang")
+    if lang == DEFAULT_LANG:
+        return None
+    return lang
 
 
 def base_path(path: Path) -> Path:
-    """Map any file to its Russian base `.md` (idempotent for base files)."""
+    """Map any file to its default-language base ``.md`` (idempotent)."""
     lang = lang_suffix(path)
     if lang:
         return path.with_name(path.name[: -len(f".{lang}.md")] + ".md")
@@ -64,15 +110,14 @@ def check_all_pairs() -> list[str]:
         if base_key(path) in SKIP_STEMS:
             continue
         base = base_path(path)
-        if lang_suffix(path):
-            # Orphan translation: a `name.<lang>.md` without its Russian base.
+        lang = lang_suffix(path)
+        if lang:
             if not base.exists():
-                errors.append(f"Missing Russian base for {rel(path)}")
+                errors.append(f"Missing {DEFAULT_LANG} base for {rel(path)}")
             continue
-        # Base (Russian) file must provide every required translation.
-        for lang in REQUIRED_LANGS:
-            if not tr_path(base, lang).exists():
-                errors.append(f"Missing {lang} pair for {rel(base)}")
+        for req in REQUIRED_LANGS:
+            if not tr_path(base, req).exists():
+                errors.append(f"Missing {req} pair for {rel(base)}")
     return errors
 
 
@@ -98,8 +143,8 @@ def changed_files(base_ref: str) -> set[Path]:
 def check_changed_pairs(base_ref: str) -> list[str]:
     """Keep all language versions in sync within a single PR.
 
-    - If the Russian base changed, every required translation must change too.
-    - A translation-only edit is allowed as long as the Russian base exists.
+    - If the default-language base changed, every required translation must too.
+    - A translation-only edit is allowed as long as the base exists.
     """
     errors: list[str] = []
     changed = changed_files(base_ref)
@@ -121,11 +166,11 @@ def check_changed_pairs(base_ref: str) -> list[str]:
                         f"{rel(base)} changed without matching update to {rel(tr)}"
                     )
         elif not base.exists():
-            for lang in KNOWN_LANGS:
-                tr = tr_path(base, lang)
-                if tr in changed:
+            for path in changed:
+                if base_path(path) == base and lang_suffix(path):
                     errors.append(
-                        f"{rel(tr)} changed but Russian base {rel(base)} is missing"
+                        f"{rel(path)} changed but {DEFAULT_LANG} base "
+                        f"{rel(base)} is missing"
                     )
     return errors
 
@@ -140,12 +185,16 @@ def main() -> int:
     parser.add_argument(
         "--changed",
         metavar="BASE_REF",
-        help="On PRs: keep Russian and its translations in sync; translation-only edits OK",
+        help="On PRs: keep base language and its translations in sync",
     )
     args = parser.parse_args()
 
     if not args.all and not args.changed:
         args.all = True
+
+    print(
+        f"i18n: default={DEFAULT_LANG}, required={','.join(REQUIRED_LANGS) or '(none)'}"
+    )
 
     errors: list[str] = []
     if args.all:
