@@ -1,0 +1,9 @@
+{#-
+  "zh-CN" is the name giscus (the comments widget) uses for Simplified Chinese; Material calls
+  its Simplified Chinese texts "zh". The Chinese pages are built with theme.language = zh-CN
+  (see mkdocs.yml, languages: locale zh), so that the widget asks giscus for zh-CN instead of
+  for a language giscus does not know. This file only hands the name on: <html lang>, Material's
+  interface texts and the search settings come from Material's zh.
+-#}
+{% import "partials/languages/zh.html" as zh %}
+{% macro t(key) %}{{ zh.t(key) }}{% endmacro %}

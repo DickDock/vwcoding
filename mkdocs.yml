@@ -187,6 +187,12 @@ plugins:
           name: 简体中文
           build: true
           site_name: "VAG 车型编码"
+          # The comments widget (giscus) takes its language from theme.language, and it knows
+          # zh-CN but not zh: https://giscus.app/zh/widget answers 404. The file
+          # overrides/partials/languages/zh-CN.html hands the name back to Material's "zh"
+          # texts, so <html lang> and the interface stay as they are.
+          theme:
+            language: zh-CN
           nav_translations:
             Общая информация: 通用信息
             Платформа MQB: MQB 平台
