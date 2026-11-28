@@ -1941,7 +1941,7 @@
 <span class="nt">安装更改确认 (Confirmation of installation change)</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">生成的代码</span>
 <span class="l l-Scalar l-Scalar-Plain">→ 应用</span>
 </code></pre></div></p>
-<body onload="init()">
+<body>
    <form name="coding" id="coding">
       <table class="bordered">
          <tr>
@@ -1952,7 +1952,7 @@
             <td colspan="1" nowrap>
                <input type="text" id="origCode" name="origCode" value=""
                   style="height: 25px; width: 440px; color: #ffff00; font-weight: bold; background-color:#4051b5;">&nbsp;&nbsp;
-               <div id="loading" style="display: none;"><img style="vertical-align: bottom;" width="24" src="../../assets/images/loading.gif">&nbsp;&nbsp;</div>
+               <div id="loading" style="display: none;"><img style="vertical-align: bottom;" width="24" src="../../../assets/images/loading.gif">&nbsp;&nbsp;</div>
                <button class="pure-material-button-contained" type="button" name="enterOrig" onClick="calculateXor()">
                生成
                </button>
@@ -1991,6 +1991,13 @@
       }
    </script>
    <script src="/assets/js/xor.js"></script>
+   <script>
+      // Start the calculator here, not on the window's load event, which the page used to hang on
+      // (<body onload="init()">). load waits for every resource of the page, and the last one is
+      // always the comments widget (giscus.app): while that request is pending, ?code= is not
+      // applied. init() needs nothing beyond the form above and xor.js, both ready when this runs.
+      init();
+   </script>
 </body>
 
 
@@ -2056,7 +2063,7 @@
                 data-reactions-enabled="1"
                 data-emit-metadata="0"
                 data-theme="light"
-                data-lang="zh"
+                data-lang="zh-CN"
                 crossorigin="anonymous"
                 async>
       </script>

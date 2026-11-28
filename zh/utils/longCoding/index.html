@@ -1964,7 +1964,7 @@
    width: 100%;
    }
 </style>
-<body onload="init()">
+<body>
    <form name="coding" id="coding">
       <table class="bordered">
          <tr>
@@ -1975,7 +1975,7 @@
             <td colspan="1" nowrap>
                <input type="text" id="origCode" name="origCode" value=""
                   style="height: 25px; width: 440px; color: #ffff00; font-weight: bold; background-color:#4051b5;">&nbsp;&nbsp;
-               <div id="loading" style="display: none;"><img style="vertical-align: bottom;" width="24" src="../../assets/images/loading.gif">&nbsp;&nbsp;</div>
+               <div id="loading" style="display: none;"><img style="vertical-align: bottom;" width="24" src="../../../assets/images/loading.gif">&nbsp;&nbsp;</div>
                <button class="pure-material-button-contained" type="button" name="enterOrig" onClick="checkOrig()">
                加载
                </button>
@@ -2029,6 +2029,23 @@
       <script src="/assets/js/longCoding.js"></script>
       <script src="/assets/js/dataset.js"></script>
    </form>
+   <script>
+      // Start the calculator here, not on the window's load event, which the page used to hang
+      // on (<body onload="init()">). load waits for every resource of the page, and the last one
+      // is always the comments widget (giscus.app): while that request is pending, the byte and
+      // bit tables and ?code= do not appear. init() needs nothing beyond the form above and the
+      // two scripts, all of which are ready when this runs.
+      //
+      // The call stays after both scripts, as the load handler was: dataset.js redefines
+      // cleanHexValue(), which init() calls.
+      init();
+      // When the page is loaded again from the session history, the browser puts the values of
+      // the earlier visit back into the form - into every control that exists before the load
+      // event. For the code field that is as it should be; for the generated cells it is not:
+      // they would show the old bytes while "modified code" stayed empty. They used to be built
+      // at the load event, after the browser was done with the form, hence this.
+      for (const cell of document.querySelectorAll("#bytesDescription input, #bitDescription input")) cell.autocomplete = "off";
+   </script>
 </body>
 
 
@@ -2094,7 +2111,7 @@
                 data-reactions-enabled="1"
                 data-emit-metadata="0"
                 data-theme="light"
-                data-lang="zh"
+                data-lang="zh-CN"
                 crossorigin="anonymous"
                 async>
       </script>
