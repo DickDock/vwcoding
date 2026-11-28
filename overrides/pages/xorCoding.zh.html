@@ -1,4 +1,4 @@
-<body onload="init()">
+<body>
    <form name="coding" id="coding">
       <table class="bordered">
          <tr>
@@ -48,4 +48,11 @@
       }
    </script>
    <script src="/assets/js/xor.js"></script>
+   <script>
+      // Start the calculator here, not on the window's load event, which the page used to hang on
+      // (<body onload="init()">). load waits for every resource of the page, and the last one is
+      // always the comments widget (giscus.app): while that request is pending, ?code= is not
+      // applied. init() needs nothing beyond the form above and xor.js, both ready when this runs.
+      init();
+   </script>
 </body>
