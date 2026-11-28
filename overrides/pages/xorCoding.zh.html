@@ -28,6 +28,24 @@
          </tr>
       </table>
    </form>
-   <script src="/assets/js/i18n.js"></script>
+   <script>
+      // Stand-in for /assets/js/i18n.js. Material's instant navigation runs a page's external
+      // scripts in arbitrary order, but inline scripts synchronously and first, so the helper
+      // xor.js calls while loading must live here. Texts stay in xor.js; a Chinese page takes
+      // their "zh" text and falls back to "ru" only where "zh" is missing.
+      function pageI18n(table) {
+         return {
+            lang: "zh",
+            t: function (key) {
+               const entry = table[key] || {};
+               let text = entry.zh || entry.ru || "";
+               for (let i = 1; i < arguments.length; i++) {
+                  text = text.split("{" + (i - 1) + "}").join(arguments[i]);
+               }
+               return text;
+            }
+         };
+      }
+   </script>
    <script src="/assets/js/xor.js"></script>
 </body>
