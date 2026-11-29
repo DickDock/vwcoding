@@ -268,6 +268,10 @@ plugins:
       type: date
       enable_creation_date: true
 
+# The fork's own hook: the Chinese pages get the Chinese banner (overrides/main.zh.html)
+hooks:
+  - hooks/zh_banner.py
+
 markdown_extensions:
   - admonition
   - abbr
