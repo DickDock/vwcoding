@@ -5,6 +5,12 @@ announcement bar in Chinese. No page was using it: a page is rendered with the t
 in its front matter (template:) and with main.html when it names none, and no Chinese page
 names one, so their banner was the Russian one.
 
+The two templates are not the same file with another line of text. Besides the banner text
+(config.extra.hot_news_title_zh), the banner's link differs: main.html and main.en.html link to
+https://vwcoding.ru, the upstream site, while main.zh.html links to /zh/, the Chinese home page
+of the site being read (changed 2026-11-29, commit dcd4f8f). The other differences are only in
+which text that link sits around.
+
 This hook sets the key for every page built from a *.zh.md file, so the banner is Chinese on
 all of them and on the pages added later, without a template line in each file.
 
@@ -14,7 +20,8 @@ it builds the languages from separate files and pages. So only the pages built f
 are matched: the Russian and English pages keep main.html, or main.en.html where a page names
 it, and so does a page of the Chinese section that has no Chinese file yet (it is built from
 the Russian file). A template written in a page's front matter still wins. 404.html is not a
-page; it extends main.html and is unchanged.
+page; the fork's own 404 (hooks/templates/404.html, put in place by hooks/fork_theme.py)
+writes its own banner, and this hook does not touch it.
 """
 
 ZH_TEMPLATE = "main.zh.html"

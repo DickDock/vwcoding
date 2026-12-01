@@ -1,0 +1,38 @@
+{#-
+  The fork's 404 page. It is put into the theme's template path by hooks/fork_theme.py, which
+  adds the folder it lives in ahead of the theme's own directories, so the upstream
+  overrides/404.html stays untouched and keeps working in upstream's build.
+
+  Anything written here as a path from the root of the host (href="/...") gets the deployment
+  prefix from hooks/deploy_prefix.py, exactly like the pages do: a link written for a site at
+  the root of a domain works under /vwcoding/ as well.
+
+  The three home pages: the site is built in three languages (/ ru, /en/ English, /zh/ Chinese),
+  and a visitor who mistypes an address may read any of them, so all three are offered.
+
+  The announcement bar is written here as well. The theme's banner (main.html) links to
+  https://vwcoding.ru, the upstream site; a not-found page of the fork must not send a visitor
+  there. This one goes to the Chinese home page, like the banner of the Chinese pages, and its
+  href gets the deployment prefix from hooks/deploy_prefix.py like every other path.
+-#}
+{% extends "main.html" %}
+{% block announce %}
+  <a href="/zh/">
+    <strong>{{ config.extra.hot_news_title_zh }}</strong>
+  </a>
+{% endblock %}
+{% block content %}
+  <h1>页面不存在</h1>
+
+  <p>您访问的页面不存在，可能是地址输错了，或者页面已经改名或移动。</p>
+
+  <p>可以从下面回到首页：</p>
+  <ul>
+    <li><a href="/">俄语首页</a></li>
+    <li><a href="/en/">英语首页</a></li>
+    <li><a href="/zh/">中文首页</a></li>
+  </ul>
+
+  <p>也可以用右上角的搜索框查找内容。</p>
+{% endblock %}
+{% block disqus %}{% endblock %}

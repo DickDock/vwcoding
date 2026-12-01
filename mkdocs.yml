@@ -2,12 +2,17 @@
 site_name: Кодирование автомобилей VAG
 site_description: Основные кодировки и адаптации платформ концерна VAG. Прошивки и параметрии. SWaP коды
 site_author: VWCODING
-site_url: https://vwcoding.ru/
+# The fork's own address: the GitHub Pages project address of DickDock/vwcoding, where the site
+# lives under /vwcoding/ (the trailing slash matters). No custom domain is attached. Everything
+# that needs the deployment path — the canonical links, the sitemap, the /vwcoding/ prefix that
+# hooks/deploy_prefix.py puts on the root-absolute paths — is derived from this one line, so
+# moving the site to a domain of its own is a change here and nowhere else.
+site_url: https://dickdock.github.io/vwcoding/
 
 # Repository
-repo_name: Kanaduchi/vwcoding
-repo_url: https://github.com/Kanaduchi/vwcoding
-edit_uri: https://github.com/Kanaduchi/vwcoding/edit/master/docs/
+repo_name: DickDock/vwcoding
+repo_url: https://github.com/DickDock/vwcoding
+edit_uri: https://github.com/DickDock/vwcoding/edit/master/docs/
 
 # Copyright
 copyright: Copyright &copy; 2026 - vwcoding.ru (info@vwcoding.ru)
@@ -268,8 +273,12 @@ plugins:
       type: date
       enable_creation_date: true
 
-# The fork's own hook: the Chinese pages get the Chinese banner (overrides/main.zh.html)
+# The fork's own hooks. zh_banner.py and fork_theme.py are the earlier fork hooks; deploy_prefix.py
+# puts the deployment path (/vwcoding/, from site_url) on the root-absolute paths of the built
+# pages and keeps docs/CNAME out of the site. See the docstring at the top of each file.
 hooks:
+  - hooks/deploy_prefix.py
+  - hooks/fork_theme.py
   - hooks/zh_banner.py
 
 markdown_extensions:
