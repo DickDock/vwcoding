@@ -273,13 +273,15 @@ plugins:
       type: date
       enable_creation_date: true
 
-# The fork's own hooks. zh_banner.py and fork_theme.py are the earlier fork hooks; deploy_prefix.py
+# The fork's own hooks. zh_banner.py and en_banner.py put the Chinese and the English banner on
+# the Chinese and English pages, and fork_theme.py is the earlier fork hook; deploy_prefix.py
 # puts the deployment path (/vwcoding/, from site_url) on the root-absolute paths of the built
 # pages and keeps docs/CNAME out of the site. See the docstring at the top of each file.
 hooks:
   - hooks/deploy_prefix.py
   - hooks/fork_theme.py
   - hooks/zh_banner.py
+  - hooks/en_banner.py
 
 markdown_extensions:
   - admonition

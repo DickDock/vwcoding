@@ -17,11 +17,11 @@ all of them and on the pages added later, without a template line in each file.
 How the Chinese pages are told apart: mkdocs-static-i18n marks every file with its language,
 file.locale, taken from the name suffix, when it collects the files of a language build, and
 it builds the languages from separate files and pages. So only the pages built from *.zh.md
-are matched: the Russian and English pages keep main.html, or main.en.html where a page names
-it, and so does a page of the Chinese section that has no Chinese file yet (it is built from
-the Russian file). A template written in a page's front matter still wins. 404.html is not a
-page; the fork's own 404 (hooks/templates/404.html, put in place by hooks/fork_theme.py)
-writes its own banner, and this hook does not touch it.
+are matched: the Russian pages keep main.html; the English pages get their banner from
+hooks/en_banner.py in the same way; and a page of the Chinese section that has no Chinese file
+yet (it is built from the Russian file) keeps main.html too. A template written in a page's
+front matter still wins. 404.html is not a page; the fork's own 404 (hooks/templates/404.html,
+put in place by hooks/fork_theme.py) writes its own banner, and this hook does not touch it.
 """
 
 ZH_TEMPLATE = "main.zh.html"
